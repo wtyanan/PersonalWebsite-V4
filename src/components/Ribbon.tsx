@@ -13,6 +13,7 @@ const VERTEX = `
   uniform vec3 pointer;
   uniform float phase;
   uniform float drift; // seconds, eased in from zero
+  uniform float glint; // where the travelling light is, right to left
   uniform mediump float thickness; // must match the fragment shader, or linking fails
   varying float side;
   varying float alpha;
@@ -50,6 +51,12 @@ const VERTEX = `
     alpha = (0.25 + 0.75 * pow(max(sin(3.14159 * t), 0.0), 0.8))
       * mix(0.3, 1.0, clamp(x / 0.62, 0.0, 1.0))
       * (1.0 - clamp((down - 0.55) / 0.45, 0.0, 1.0));
+    // The light runs along some threads more than others, each a little early or
+    // late, and leaves a longer trail behind than ahead.
+    float pick = fract(sin(t * 913.7) * 43758.5);
+    float away = x - glint - 0.09 * sin(t * 21.0);
+    float glow = exp(-away * away / (away > 0.0 ? 0.012 : 0.0012));
+    alpha *= 1.0 + 1.9 * pick * pick * glow;
     gl_Position = vec4(x * 2.0 - 1.0, 1.0 - down * 2.0, 0.0, 1.0);
   }
 `;
@@ -71,6 +78,14 @@ const FRAGMENT = `
 const FURLED = -1.15;
 const UNFURL_MS = 2200;
 const REACH = 170;
+
+/** The light crosses from the right edge to the line through the history, where
+    the CSS animation `glint` carries it on. Times in ms; CROSS_AT + CROSS_MS
+    meets the delay there. */
+const GLINT_EVERY = 14000;
+const CROSS_AT = 2000;
+const CROSS_MS = 3300;
+const DARK = 9;
 
 /** Two triangles per step, joined into one strip by repeating the end points. */
 function buildStrip() {
@@ -127,6 +142,7 @@ export function Ribbon() {
     const cursor = uniform('pointer');
     const phase = uniform('phase');
     const drift = uniform('drift');
+    const glint = uniform('glint');
     const thickness = uniform('thickness');
     const color = uniform('color');
 
@@ -139,6 +155,8 @@ export function Ribbon() {
     let frame = 0;
     let swayed = 0;
     let onScreen = true;
+    let clock = 0;
+    let line = 0;
 
     const draw = (time: number) => {
       frame = 0;
@@ -158,6 +176,10 @@ export function Ribbon() {
       if (!calm) swayed += (elapsed / 1000) * eased;
       gl.uniform1f(phase, FURLED * (1 - eased));
       gl.uniform1f(drift, swayed);
+      const beat = time - clock - CROSS_AT;
+      const crossed = (beat % GLINT_EVERY) / CROSS_MS;
+      const lit = !calm && beat > 0 && crossed < 1.4;
+      gl.uniform1f(glint, lit ? 1.2 + (line - 1.2) * crossed : DARK);
       gl.uniform4f(color, rgba[0], rgba[1], rgba[2], rgba[3] * eased);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 3);
 
@@ -181,6 +203,12 @@ export function Ribbon() {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(size, canvas.clientWidth, canvas.clientHeight);
       gl.uniform1f(thickness, 1);
+      const track = document.querySelector('.track');
+      if (track) {
+        line = track.getBoundingClientRect().left / canvas.clientWidth;
+        const [run] = track.getAnimations({ subtree: true });
+        clock = Number(run?.startTime ?? 0);
+      }
       request();
     };
 

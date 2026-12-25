@@ -4,9 +4,16 @@ import { BUILD_MONTH, currentMonth, duration, period } from '../months';
 import { trackPointer } from '../spotlight';
 import { ArrowIcon } from './icons';
 
-function Row({ entry, now }: { entry: Entry; now: number }) {
+/** How many entries come before each group, to number the line's segments. */
+const before = groups.map((_, i) => groups.slice(0, i).flatMap((g) => g.entries).length);
+const TOTAL = groups.flatMap((g) => g.entries).length;
+
+function Row({ entry, now, index }: { entry: Entry; now: number; index: number }) {
   return (
-    <li className="entry">
+    <li className="entry" style={{ '--n': index } as CSSProperties}>
+      {/* The line through time: into this logo, and on to the one before it. */}
+      <span className="track track-in" aria-hidden="true" />
+      {index < TOTAL - 1 && <span className="track track-out" aria-hidden="true" />}
       <img className="logo" src={`/logos/${entry.slug}.svg`} alt="" width={44} height={44} />
       <div className="what">
         <h3>
@@ -45,13 +52,22 @@ export function History() {
         >
           {/* One light under the surface shows only at the card's 1px edge; the
               other falls on the surface itself. */}
-          <span className="light light-edge" aria-hidden="true" />
+          <span className="glow" aria-hidden="true">
+            <span className="light light-edge" />
+          </span>
           <div className="surface">
-            <span className="light" aria-hidden="true" />
+            <span className="glow" aria-hidden="true">
+              <span className="light" />
+            </span>
             <h2>{group.label}</h2>
             <ol>
-              {group.entries.map((entry) => (
-                <Row key={`${entry.slug}-${entry.from}`} entry={entry} now={now} />
+              {group.entries.map((entry, j) => (
+                <Row
+                  key={`${entry.slug}-${entry.from}`}
+                  entry={entry}
+                  now={now}
+                  index={before[i] + j}
+                />
               ))}
             </ol>
           </div>
