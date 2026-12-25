@@ -44,15 +44,11 @@ export function History() {
 
   return (
     <main className="card" ref={ref} onPointerMove={trackPointer}>
-      {/* One light under the surface shows only at the card's 1px edge; the
-          other falls on the surface itself. */}
+      {/* Sits under the surface, so it shows only at the panel's 1px edge. */}
       <span className="glow" aria-hidden="true">
         <span className="light light-edge" />
       </span>
       <div className="surface">
-        <span className="glow" aria-hidden="true">
-          <span className="light" />
-        </span>
         {groups.map((group, i) => (
           <section key={group.label}>
             <h2>{group.label}</h2>

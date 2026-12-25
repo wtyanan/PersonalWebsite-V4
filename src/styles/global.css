@@ -32,7 +32,7 @@
   --track: rgba(48, 98, 152, 0.24);
   --track-lit: #4c8bcb;
   --dot: #a9c4df;
-  --row: rgba(76, 134, 196, 0.07);
+  --row: rgba(76, 134, 196, 0.085);
   --light-edge: rgba(84, 138, 196, 0.75);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -59,7 +59,7 @@
     --pill-shadow: 0 16px 24px -12px #000;
     --light: rgba(171, 205, 239, 0.13);
     --track: rgba(171, 205, 239, 0.2);
-    --row: rgba(171, 205, 239, 0.045);
+    --row: rgba(171, 205, 239, 0.06);
     --track-lit: #abcdef;
     --dot: #3d4f62;
     --light-edge: rgba(171, 205, 239, 0.7);
@@ -312,7 +312,7 @@ h1 {
 
 /* A fixed picture of a light, painted once and then moved. */
 .light {
-  --size: 28rem;
+  --size: 12rem;
 
   position: absolute;
   top: calc(var(--size) / -2);
@@ -329,13 +329,9 @@ h1 {
 }
 
 .light-edge {
-  --size: 20rem;
+  --size: 18rem;
 
   background: radial-gradient(closest-side, var(--light-edge), transparent 75%);
-}
-
-.link .light {
-  --size: 12rem;
 }
 
 @media (hover: hover) {
