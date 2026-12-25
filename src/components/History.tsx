@@ -9,7 +9,11 @@ type RowProps = { entry: Entry; now: number; first: boolean; last: boolean };
 
 function Row({ entry, now, first, last }: RowProps) {
   return (
-    <li className="entry">
+    <li className="entry" onPointerMove={trackPointer}>
+      {/* The row's highlight, with a light in it that follows the pointer. */}
+      <span className="glow" aria-hidden="true">
+        <span className="light" />
+      </span>
       {/* The line runs from the first dot to the last, so the ends stop there. */}
       {!first && <span className="track track-in" aria-hidden="true" />}
       {!last && <span className="track track-out" aria-hidden="true" />}
