@@ -27,6 +27,8 @@ export type Group = {
 
 export const profile = {
   name: 'Terry Wang',
+  /** For search engines: the name in the domain. Not shown on the page. */
+  alsoKnownAs: 'Tianyu Wang',
   tagline: ['Software Engineer @ Cresta', 'Ex-Google', 'UWaterloo'],
 };
 

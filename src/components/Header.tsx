@@ -27,7 +27,7 @@ export function Header() {
               className="link"
               href={link.href}
               target="_blank"
-              rel="noreferrer noopener"
+              rel={link.icon === 'resume' ? 'nofollow noreferrer noopener' : 'me noopener'}
               onPointerMove={trackPointer}
             >
               {/* The anchor holds still and the face lifts, so a pointer on the

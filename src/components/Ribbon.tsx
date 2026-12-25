@@ -16,7 +16,6 @@ const VERTEX = `
   uniform float drift; // seconds, eased in from zero
   uniform float glint; // where the travelling light is, right to left
   uniform float line; // where it leaves the threads for the history below
-  uniform mediump float thickness; // must match the fragment shader, or linking fails
   varying float side;
   varying float alpha;
 
@@ -43,10 +42,21 @@ const VERTEX = `
     float x = at.y;
     float y = bent(t, x);
     float slope = (bent(t, x + 0.002) - y) / (0.002 * size.x);
-    // Half a pixel of feather on each side keeps the lines smooth.
-    float reach = thickness * 0.5 + 0.5;
+
+    // Depth of field. The lens is focused on the bright crest to the right, so
+    // threads blur toward the left, behind the name, at the very edge, and on the
+    // far side of the twist. A blurred thread is wider and as much fainter.
+    float turn = x * 5.4 + phase + t * 1.25 + 0.55 * sin(drift * 0.16);
+    float near = 0.5 + 0.5 * sin(turn);
+    float focus = smoothstep(0.1, 0.52, x) * (1.0 - smoothstep(0.88, 1.06, x));
+    float blur = 3.2 * (1.0 - focus) + 0.7 * (1.0 - near) * (1.0 - near);
+    float reach = 1.0 + blur;
+
+    // Nearer threads shift more than far ones as the pointer moves.
+    y -= (pointer.y / size.y - 0.5) * pointer.z * mix(4.0, 18.0, near);
+
     y += at.z * reach * sqrt(1.0 + slope * slope);
-    side = at.z * reach;
+    side = at.z;
 
     // Soft at the ribbon's own edges, behind the name, and at the bottom.
     float down = y / size.y;
@@ -55,9 +65,8 @@ const VERTEX = `
       * (1.0 - clamp((down - 0.55) / 0.45, 0.0, 1.0));
     // Threads on the near side of the twist catch a soft sheen and those on the
     // far side recede, so the ribbon has depth and turns in the light.
-    float turn = x * 5.4 + phase + t * 1.25 + 0.55 * sin(drift * 0.16);
     float sheen = max(0.6 * sin(turn) + 0.8 * cos(turn - 0.85), 0.0);
-    alpha *= (0.77 + 0.23 * sin(turn)) * (0.9 + 0.35 * sheen * sheen);
+    alpha *= (0.54 + 0.46 * near) * (0.9 + 0.35 * sheen * sheen);
 
     // The light runs along some threads more than others, each a little early or
     // late, and leaves a longer trail behind than ahead.
@@ -66,6 +75,7 @@ const VERTEX = `
     float glow = exp(-away * away / (away > 0.0 ? 0.009 : 0.0012))
       * smoothstep(line - 0.08, line + 0.04, x);
     alpha *= 1.0 + 2.4 * pick * pick * glow;
+    alpha /= reach;
     gl_Position = vec4(x * 2.0 - 1.0, 1.0 - down * 2.0, 0.0, 1.0);
   }
 `;
@@ -73,12 +83,11 @@ const VERTEX = `
 const FRAGMENT = `
   precision mediump float;
   uniform vec4 color;
-  uniform float thickness;
   varying float side;
   varying float alpha;
 
   void main() {
-    float cover = clamp(thickness * 0.5 + 0.5 - abs(side), 0.0, 1.0);
+    float cover = 1.0 - smoothstep(0.0, 1.0, abs(side));
     float a = min(color.a * alpha, 1.0) * cover;
     gl_FragColor = vec4(color.rgb * a, a);
   }
@@ -148,7 +157,6 @@ export function Ribbon() {
     const drift = uniform('drift');
     const glint = uniform('glint');
     const line = uniform('line');
-    const thickness = uniform('thickness');
     const color = uniform('color');
 
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -206,7 +214,6 @@ export function Ribbon() {
       canvas.height = canvas.clientHeight * ratio;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(size, canvas.clientWidth, canvas.clientHeight);
-      gl.uniform1f(thickness, 1);
       const track = document.querySelector('.track');
       if (track) {
         lineAt = (track.getBoundingClientRect().left + 1) / canvas.clientWidth;

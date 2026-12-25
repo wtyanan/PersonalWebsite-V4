@@ -39,3 +39,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Tells Bing and the assistants that use it that the page changed. The key
+      # is public: it only has to match the file of the same name on the site.
+      - name: Announce the change (IndexNow)
+        continue-on-error: true
+        run: >-
+          curl --fail --silent --show-error --max-time 20 --get https://api.indexnow.org/indexnow
+          --data-urlencode "url=https://tianyu.wang/" --data-urlencode "key=8a9b111db8db3284329fef459d776f55"

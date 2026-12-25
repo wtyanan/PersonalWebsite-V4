@@ -5,10 +5,10 @@ const NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'O
 /** Months on one number line, so ranges are plain arithmetic. */
 const toIndex = ([year, month]: Month) => year * 12 + month - 1;
 
-const label = ([year, month]: Month) => `${NAMES[month - 1]} ${year}`;
+export const label = ([year, month]: Month) => `${NAMES[month - 1]} ${year}`;
 
-export const period = (entry: Entry) =>
-  `${label(entry.from)} - ${entry.to ? label(entry.to) : 'Present'}`;
+/** The form machines read: `2021-08`. */
+export const iso = ([year, month]: Month) => `${year}-${String(month).padStart(2, '0')}`;
 
 /** Counts both the first and the last month, as LinkedIn does. */
 export const duration = (entry: Entry, now: number) => {

@@ -7,8 +7,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#08090a",
-  "background_color": "#08090a",
+  "theme_color": "#0d1722",
+  "background_color": "#06090d",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

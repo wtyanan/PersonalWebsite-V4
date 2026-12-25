@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { groups, type Entry } from '../data/profile';
 import { followRows } from '../line';
-import { BUILD_MONTH, currentMonth, duration, period } from '../months';
+import { BUILD_MONTH, currentMonth, duration, iso, label } from '../months';
 import { trackPointer } from '../spotlight';
 import { ArrowIcon } from './icons';
 
@@ -29,7 +29,11 @@ function Row({ entry, now, first, last }: RowProps) {
         <p>{entry.role}</p>
       </div>
       <div className="when">
-        <p>{period(entry)}</p>
+        <p>
+          <time dateTime={iso(entry.from)}>{label(entry.from)}</time>
+          {' - '}
+          {entry.to ? <time dateTime={iso(entry.to)}>{label(entry.to)}</time> : 'Present'}
+        </p>
         <p className="duration">{duration(entry, now)}</p>
       </div>
       <p className="place">{entry.location}</p>

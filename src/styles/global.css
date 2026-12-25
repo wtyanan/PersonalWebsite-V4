@@ -26,7 +26,15 @@
   --edge: #d5e4f3;
   --card-shadow:
     0 1px 2px rgba(15, 38, 66, 0.04), 0 18px 40px -20px rgba(24, 58, 96, 0.2);
+  /* The name floats a little above the threads: a lit rim, then a close and a
+     far shadow. */
+  --name-shadow:
+    0 1px 0 #34506d, 0 3px 4px rgba(24, 58, 96, 0.22), 0 16px 28px rgba(24, 58, 96, 0.34);
+  /* The line below it floats too, lower and in proportion to its size. */
+  --line-shadow: 0 1px 1px rgba(24, 58, 96, 0.2), 0 4px 7px rgba(24, 58, 96, 0.34);
+  --portrait-shadow: 0 1px 2px rgba(24, 58, 96, 0.24), 0 5px 10px rgba(24, 58, 96, 0.3);
   --pill-edge: rgba(20, 50, 84, 0.12);
+  --pill-rest: 0 1px 2px rgba(24, 58, 96, 0.14), 0 6px 12px -2px rgba(24, 58, 96, 0.24);
   --pill-shadow: 0 16px 24px -12px rgba(10, 30, 54, 0.4);
   --light: rgba(150, 192, 236, 0.3);
   --track: rgba(48, 98, 152, 0.24);
@@ -55,7 +63,13 @@
     --surface: #0c131b;
     --edge: #1f2a36;
     --card-shadow: 0 36px 64px -32px rgba(0, 0, 0, 0.9);
+    --name-shadow:
+      0 1px 0 #aebfd1, 0 3px 4px rgba(0, 0, 0, 0.4), 0 16px 28px rgba(0, 0, 0, 0.6),
+      0 32px 64px rgba(0, 0, 0, 0.35);
+    --line-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 4px 7px rgba(0, 0, 0, 0.75);
+    --portrait-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 5px 10px rgba(0, 0, 0, 0.5);
     --pill-edge: #263340;
+    --pill-rest: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px -2px rgba(0, 0, 0, 0.7);
     --pill-shadow: 0 16px 24px -12px #000;
     --light: rgba(171, 205, 239, 0.13);
     --track: rgba(171, 205, 239, 0.2);
@@ -185,6 +199,7 @@ h1 {
   font-weight: 600;
   letter-spacing: -0.06em;
   line-height: 0.95;
+  text-shadow: var(--name-shadow);
 }
 
 .header-row {
@@ -207,12 +222,14 @@ h1 {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
+  box-shadow: var(--portrait-shadow);
 }
 
 .tagline {
   font-size: 1.0625rem;
   font-weight: 450;
   line-height: 1.4;
+  text-shadow: var(--line-shadow);
 }
 
 /* Each part stays whole, with its divider, and the line may wrap between them. */
@@ -236,7 +253,8 @@ h1 {
   border-radius: 99px;
 }
 
-/* The raised shadow is always drawn and only fades in. */
+/* The raised shadow is always drawn and only fades in. It rises with the face,
+   or a strip of bare background would show between the two. */
 .link::before {
   content: '';
   position: absolute;
@@ -244,7 +262,9 @@ h1 {
   border-radius: inherit;
   box-shadow: var(--pill-shadow);
   opacity: 0;
-  transition: opacity 0.35s var(--ease);
+  transition:
+    transform 0.35s var(--ease),
+    opacity 0.35s var(--ease);
 }
 
 .link-face {
@@ -257,7 +277,7 @@ h1 {
   border-radius: inherit;
   overflow: hidden;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--pill-edge);
+  box-shadow: inset 0 0 0 1px var(--pill-edge), var(--pill-rest);
   font-size: 0.9375rem;
   font-weight: 500;
   transition: transform 0.35s var(--ease);
@@ -272,11 +292,13 @@ h1 {
     opacity: 1;
   }
 
+  .link:hover::before,
   .link:hover .link-face {
     transform: translateY(-3px);
   }
 }
 
+.link:active::before,
 .link:active .link-face {
   transform: translateY(-1px);
   transition-duration: 60ms;
@@ -675,7 +697,11 @@ h3 a:focus-visible .arrow {
 
 /* Plays once, from CSS alone, so nothing waits for the script. */
 @media (prefers-reduced-motion: no-preference) {
-  h1,
+  /* The name is there from the first frame, so it only moves. */
+  h1 {
+    animation: rise 0.8s var(--ease) both;
+  }
+
   .header-row,
   .card {
     animation: settle 0.8s var(--ease) both;
@@ -709,6 +735,12 @@ h3 a:focus-visible .arrow {
 @keyframes wander-left {
   to {
     transform: translate(38rem, -14rem) scale(0.85);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(1rem);
   }
 }
 
