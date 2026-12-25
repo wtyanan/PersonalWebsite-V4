@@ -7,7 +7,7 @@ import { ArrowIcon } from './icons';
 function Row({ entry, now }: { entry: Entry; now: number }) {
   return (
     <li className="entry">
-      <img className="logo" src={`/logos/${entry.slug}.svg`} alt="" width={88} height={88} />
+      <img className="logo" src={`/logos/${entry.slug}.svg`} alt="" width={44} height={44} />
       <div className="what">
         <h3>
           <a href={entry.url} target="_blank" rel="noreferrer noopener">
