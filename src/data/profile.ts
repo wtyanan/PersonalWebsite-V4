@@ -4,16 +4,20 @@ export type Link = {
   icon: 'linkedin' | 'github' | 'resume';
 };
 
+/** Year and month, 1-based: `[2021, 8]` is August 2021. */
+export type Month = [year: number, month: number];
+
 export type Entry = {
-  /** Used to look up `/logos/<slug>.png`; falls back to a monogram. */
+  /** Used to look up `/logos/<slug>.png`; one file per company. */
   slug: string;
   company: string;
   /** The company's own site - LinkedIn company pages gate logged-out visitors. */
   url: string;
   role: string;
-  period: string;
+  from: Month;
+  /** Omitted while the role is current. */
+  to?: Month;
   location: string;
-  current?: boolean;
 };
 
 export type Group = {
@@ -41,16 +45,16 @@ export const groups: Group[] = [
         company: 'Cresta',
         url: 'https://cresta.com',
         role: 'Software Engineer',
-        period: 'Dec 2025 - Present',
+        from: [2025, 12],
         location: 'Remote, Canada',
-        current: true,
       },
       {
         slug: 'google',
         company: 'Google',
         url: 'https://about.google',
         role: 'Software Engineer II → III',
-        period: 'Aug 2021 - Oct 2025',
+        from: [2021, 8],
+        to: [2025, 10],
         location: 'Kitchener, ON → Los Angeles, CA',
       },
     ],
@@ -63,7 +67,8 @@ export const groups: Group[] = [
         company: 'Ritual',
         url: 'https://ritual.co',
         role: 'Software Engineer Intern',
-        period: 'Sep 2020 - Dec 2020',
+        from: [2020, 9],
+        to: [2020, 12],
         location: 'Toronto, ON, Canada',
       },
       {
@@ -71,7 +76,8 @@ export const groups: Group[] = [
         company: 'Google',
         url: 'https://about.google',
         role: 'Software Engineer Intern',
-        period: 'May 2020 - Aug 2020',
+        from: [2020, 5],
+        to: [2020, 8],
         location: 'Mountain View, CA, US',
       },
       {
@@ -79,7 +85,8 @@ export const groups: Group[] = [
         company: 'Deloitte',
         url: 'https://www.deloitte.com',
         role: 'Software Engineer Intern',
-        period: 'Jan 2019 - Apr 2019',
+        from: [2019, 1],
+        to: [2019, 4],
         location: 'Kitchener, ON, Canada',
       },
       {
@@ -87,7 +94,8 @@ export const groups: Group[] = [
         company: 'Finastra',
         url: 'https://www.finastra.com',
         role: 'Software Engineer Intern',
-        period: 'May 2018 - Aug 2018',
+        from: [2018, 5],
+        to: [2018, 8],
         location: 'Toronto, ON, Canada',
       },
     ],
@@ -100,7 +108,8 @@ export const groups: Group[] = [
         company: 'University of Waterloo',
         url: 'https://uwaterloo.ca',
         role: 'BCS, Computer Science',
-        period: 'Sep 2016 - Apr 2021',
+        from: [2016, 9],
+        to: [2021, 4],
         location: 'Waterloo, ON, Canada',
       },
     ],

@@ -1,22 +1,16 @@
-import { Hero } from './components/Hero';
-import { Timeline } from './components/Timeline';
+import { Header } from './components/Header';
+import { History } from './components/History';
 import { profile } from './data/profile';
+import { BUILD_MONTH } from './months';
 
 export default function App() {
   return (
-    <>
-      <div className="backdrop" aria-hidden="true" />
-      {/* Reading progress. Driven entirely by the CSS scroll timeline. */}
-      <div className="progress" aria-hidden="true" />
-      <main>
-        <Hero />
-        <Timeline />
-      </main>
-      <footer className="footer shell">
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
+    <div className="page">
+      <Header />
+      <History />
+      <footer className="footer">
+        © {Math.floor(BUILD_MONTH / 12)} {profile.name}
       </footer>
-    </>
+    </div>
   );
 }

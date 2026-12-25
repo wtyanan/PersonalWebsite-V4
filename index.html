@@ -1,15 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#08090a" />
-    <script>
-      // Set before first paint: the scroll reveals start hidden only when there
-      // is JavaScript to reveal them again.
-      document.documentElement.classList.add('js');
-    </script>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
 
     <title>Terry Wang · Software Engineer</title>
     <meta
@@ -58,6 +54,14 @@
     <!-- Identity: lets the profiles verify each other back to this domain -->
     <link rel="me" href="https://www.linkedin.com/in/wtyanan/" />
     <link rel="me" href="https://github.com/wtyanan" />
+
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"
+    />
 
     <!-- Icons -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="robots" content="noindex, follow" />
     <title>Not found · Terry Wang</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -16,13 +16,16 @@
         place-content: center;
         gap: 0.75rem;
         text-align: center;
-        background: #08090a;
-        color: #ededee;
+        background: #fff;
+        color: #14171c;
         font: 400 16px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif;
       }
       h1 { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; }
-      p { margin: 0; color: #a1a1a6; }
-      a { color: #ededee; }
+      p { margin: 0; }
+      a { color: inherit; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #08090a; color: #ededee; }
+      }
     </style>
   </head>
   <body>
