@@ -1,19 +1,19 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { groups, type Entry } from '../data/profile';
+import { followRows } from '../line';
 import { BUILD_MONTH, currentMonth, duration, period } from '../months';
 import { trackPointer } from '../spotlight';
 import { ArrowIcon } from './icons';
 
-/** How many entries come before each group, to number the line's segments. */
-const before = groups.map((_, i) => groups.slice(0, i).flatMap((g) => g.entries).length);
-const TOTAL = groups.flatMap((g) => g.entries).length;
+type RowProps = { entry: Entry; now: number; first: boolean; last: boolean };
 
-function Row({ entry, now, index }: { entry: Entry; now: number; index: number }) {
+function Row({ entry, now, first, last }: RowProps) {
   return (
-    <li className="entry" style={{ '--n': index } as CSSProperties}>
-      {/* The line through time: into this logo, and on to the one before it. */}
-      <span className="track track-in" aria-hidden="true" />
-      {index < TOTAL - 1 && <span className="track track-out" aria-hidden="true" />}
+    <li className="entry">
+      {/* The line runs from the first dot to the last, so the ends stop there. */}
+      {!first && <span className="track track-in" aria-hidden="true" />}
+      {!last && <span className="track track-out" aria-hidden="true" />}
+      <span className="dot" aria-hidden="true" />
       <img className="logo" src={`/logos/${entry.slug}.svg`} alt="" width={44} height={44} />
       <div className="what">
         <h3>
@@ -25,12 +25,10 @@ function Row({ entry, now, index }: { entry: Entry; now: number; index: number }
         <p>{entry.role}</p>
       </div>
       <div className="when">
-        <p>
-          <span>{period(entry)}</span>
-          <span className="duration">{duration(entry, now)}</span>
-        </p>
-        <p className="place">{entry.location}</p>
+        <p>{period(entry)}</p>
+        <p className="duration">{duration(entry, now)}</p>
       </div>
+      <p className="place">{entry.location}</p>
     </li>
   );
 }
@@ -41,24 +39,22 @@ export function History() {
   const [now, setNow] = useState(BUILD_MONTH);
   useEffect(() => setNow(currentMonth()), []);
 
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => (ref.current ? followRows(ref.current) : undefined), []);
+
   return (
-    <main>
-      {groups.map((group, i) => (
-        <section
-          className="card"
-          key={group.label}
-          style={{ '--i': i } as CSSProperties}
-          onPointerMove={trackPointer}
-        >
-          {/* One light under the surface shows only at the card's 1px edge; the
-              other falls on the surface itself. */}
-          <span className="glow" aria-hidden="true">
-            <span className="light light-edge" />
-          </span>
-          <div className="surface">
-            <span className="glow" aria-hidden="true">
-              <span className="light" />
-            </span>
+    <main className="card" ref={ref} onPointerMove={trackPointer}>
+      {/* One light under the surface shows only at the card's 1px edge; the
+          other falls on the surface itself. */}
+      <span className="glow" aria-hidden="true">
+        <span className="light light-edge" />
+      </span>
+      <div className="surface">
+        <span className="glow" aria-hidden="true">
+          <span className="light" />
+        </span>
+        {groups.map((group, i) => (
+          <section key={group.label}>
             <h2>{group.label}</h2>
             <ol>
               {group.entries.map((entry, j) => (
@@ -66,13 +62,27 @@ export function History() {
                   key={`${entry.slug}-${entry.from}`}
                   entry={entry}
                   now={now}
-                  index={before[i] + j}
+                  first={i === 0 && j === 0}
+                  last={i === groups.length - 1 && j === group.entries.length - 1}
                 />
               ))}
             </ol>
+          </section>
+        ))}
+        {/* The lit line, and the light that runs down it. line.ts sizes both. */}
+        <div className="course" aria-hidden="true">
+          <span className="streak" />
+        </div>
+        <div className="lit" aria-hidden="true">
+          <div className="lit-drawing">
+            {groups
+              .flatMap((group) => group.entries)
+              .map((entry) => (
+                <span className="dot" key={`${entry.slug}-${entry.from}`} />
+              ))}
           </div>
-        </section>
-      ))}
+        </div>
+      </div>
     </main>
   );
 }

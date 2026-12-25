@@ -31,6 +31,7 @@
   --light: rgba(171, 205, 239, 0.24);
   --track: rgba(48, 98, 152, 0.24);
   --track-lit: #4c8bcb;
+  --dot: #a9c4df;
   --row: rgba(76, 134, 196, 0.07);
   --light-edge: rgba(84, 138, 196, 0.75);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -60,6 +61,7 @@
     --track: rgba(171, 205, 239, 0.2);
     --row: rgba(171, 205, 239, 0.045);
     --track-lit: #abcdef;
+    --dot: #3d4f62;
     --light-edge: rgba(171, 205, 239, 0.7);
   }
 }
@@ -345,28 +347,24 @@ h1 {
 
 /* ---------- History ---------- */
 
-main {
-  --inset: 2rem;
-  --pad-top: 1.625rem;
-  --pad-bottom: 0.625rem;
-  --label: 1.75rem; /* the group's name and the space under it */
-  --between: 1.25rem;
-  --logo: 2.75rem;
-  --logo-top: 1.5625rem;
-  --gap: 1.25rem;
-  --air: 0.5rem; /* between the line and a logo */
-  --bleed: 0.75rem; /* how far a row's highlight reaches past its text */
-
-  position: relative;
-  display: grid;
-  gap: var(--between);
-  margin-top: clamp(2.75rem, 7svh, 4.5rem);
-}
-
 .card {
   --radius: 1.75rem;
+  --inset: 2.25rem;
+  --pad-y: 1.75rem; /* above and below the whole list */
+  --label: 1.875rem; /* a group's name and the space under it */
+  --between: 1.625rem; /* between groups */
+  --row-pad: 1.375rem;
+  --logo: 2.75rem;
+  --dates: 10.25rem;
+  --lane: 1.625rem; /* on each side of the line */
+  --gap: 1.25rem;
+  --bleed: 1rem; /* how far a row's highlight reaches past its text */
+  --line-at: calc(var(--dates) + var(--lane)); /* across */
+  --dot-at: calc(var(--row-pad) + 0.1875rem + var(--logo) / 2); /* down */
+  --start: calc(var(--line-at) + var(--lane)); /* where the jobs begin */
 
   position: relative;
+  margin-top: clamp(2.75rem, 7svh, 4.5rem);
   padding: 1px;
   border-radius: var(--radius);
   background: var(--edge);
@@ -375,12 +373,12 @@ main {
 
 .surface {
   position: relative;
-  padding: var(--pad-top) var(--inset) var(--pad-bottom);
+  padding: var(--pad-y) var(--inset) calc(var(--pad-y) - 0.75rem);
   border-radius: calc(var(--radius) - 1px);
   background: var(--surface);
 }
 
-/* Keeps the light inside the card while the line through the logos runs on past it. */
+/* Keeps the light inside the card. */
 .glow {
   position: absolute;
   inset: 0;
@@ -389,30 +387,37 @@ main {
   pointer-events: none;
 }
 
+section + section {
+  margin-top: var(--between);
+}
+
 h2 {
   position: relative;
   height: var(--label);
-  padding-left: calc(var(--logo) + var(--gap));
+  padding-left: var(--start);
   color: var(--text-dim);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.5rem;
 }
 
+/* Reads across as a timeline does: when, the line, what, where. */
 .entry {
   position: relative;
   display: grid;
-  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
-  gap: var(--gap);
+  grid-template:
+    'when logo what place' / calc(var(--start) - var(--gap)) var(--logo)
+    minmax(0, 1fr) auto;
+  column-gap: var(--gap);
   align-items: center;
+  padding-block: var(--row-pad);
   isolation: isolate;
-  padding-block: 1.375rem;
 }
 
 .entry + .entry::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto calc(var(--logo) + var(--gap));
+  inset: 0 0 auto var(--start);
   height: 1px;
   background: var(--line);
 }
@@ -427,6 +432,7 @@ h2 {
   background: var(--row);
   opacity: 0;
   transition: opacity 0.25s var(--ease);
+  will-change: opacity;
 }
 
 .entry:has(:focus-visible)::after {
@@ -441,105 +447,106 @@ h2 {
 
 /* ---------- The line ---------- */
 
-/* One thread runs through the logos, from now back to the first entry, and
-   crosses the gaps between cards. Each row draws the piece into its logo and
-   the piece out of it. */
+/* Each row draws the piece into its dot and the piece out of it. They meet end
+   to end, across the space between groups too, so it reads as one line. */
 .track {
   position: absolute;
-  left: calc(var(--logo) / 2 - 1px);
+  left: calc(var(--line-at) - 1px);
   width: 2px;
   background: var(--track);
   pointer-events: none;
 }
 
 .track-in {
-  --step: calc(var(--n) * 2);
-
   top: 0;
-  height: calc(var(--logo-top) - var(--air));
-  border-radius: 0 0 2px 2px;
+  height: var(--dot-at);
 }
 
 .track-out {
-  --step: calc(var(--n) * 2 + 1);
-
-  top: calc(var(--logo-top) + var(--logo) + var(--air));
+  top: var(--dot-at);
   bottom: 0;
-  border-radius: 2px 2px 0 0;
 }
 
-/* Up past the group's name to the edge of the card. */
 .entry:first-child .track-in {
-  --lead: calc(var(--pad-top) + var(--label) + 1px);
+  --lead: calc(var(--between) + var(--label));
 
   top: calc(var(--lead) * -1);
-  height: calc(var(--lead) + var(--logo-top) - var(--air));
+  height: calc(var(--lead) + var(--dot-at));
 }
 
-.entry:last-child .track-out {
-  bottom: calc((var(--pad-bottom) + 1px) * -1);
-}
+.dot {
+  --size: 0.6875rem;
 
-.card + .card .entry:first-child .track-in {
-  --lead: calc(var(--pad-top) + var(--label) + 1px + var(--between));
-}
-
-.track::before,
-.track::after {
-  content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  top: calc(var(--dot-at) - var(--size) / 2);
+  left: calc(var(--line-at) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--dot);
+  transition: transform 0.35s var(--ease);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Today. */
+section:first-of-type .entry:first-child .dot,
+.lit .dot {
   background: var(--track-lit);
-  opacity: 0;
 }
 
-/* The present has no end, so the line fades in instead of starting. */
-.card:first-child .entry:first-child .track-in {
-  background: linear-gradient(transparent, var(--track) 60%);
+/* The lit line and dots, laid over the plain ones. The window and the drawing in
+   it slide opposite ways, so it uncovers them without moving them. */
+.lit,
+.course {
+  position: absolute;
+  left: calc(var(--inset) + var(--line-at) - 1px);
+  width: 2px;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.card:first-child .entry:first-child .track-in::before,
-.card:first-child .entry:first-child .track-in::after {
-  background: linear-gradient(transparent, var(--track-lit) 60%);
+.lit {
+  left: calc(var(--inset) + var(--line-at) - 0.5rem);
+  width: 1rem;
+  will-change: transform;
 }
 
-/* Pointing at a row lights the way from today back to it. */
-.track::after {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition:
-    opacity 0.4s var(--ease),
-    transform 0s 0.4s;
+.lit-drawing {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(var(--track-lit), var(--track-lit)) center / 2px 100% no-repeat;
+  will-change: transform;
+}
+
+.lit .dot {
+  left: calc(50% - var(--size) / 2);
+}
+
+.streak {
+  display: block;
+  height: 160px;
+  background: linear-gradient(transparent, var(--track-lit) 75%, transparent);
+  opacity: 0.8;
+  transform: translateY(-100%);
+  will-change: transform;
+}
+
+.entry:has(:focus-visible) .dot {
+  transform: scale(1.3);
 }
 
 @media (hover: hover) {
-  .entry:hover .track-in::after,
-  .entry:has(~ .entry:hover) .track::after,
-  .card:has(~ .card .entry:hover) .track::after {
-    opacity: 0.9;
-    transform: none;
-    transition:
-      opacity 0.08s calc(var(--step) * 15ms),
-      transform 0.2s var(--ease) calc(var(--step) * 15ms);
+  .entry:hover .dot {
+    transform: scale(1.3);
   }
 }
 
-.entry:has(:focus-visible) .track-in::after,
-.entry:has(~ .entry :focus-visible) .track::after,
-.card:has(~ .card :focus-visible) .track::after {
-  opacity: 0.9;
-  transform: none;
-  transition:
-    opacity 0.08s calc(var(--step) * 15ms),
-    transform 0.2s var(--ease) calc(var(--step) * 15ms);
-}
-
 .logo {
-  align-self: start;
+  grid-area: logo;
   width: var(--logo);
   height: var(--logo);
-  margin-top: calc(var(--logo-top) - 1.375rem);
   object-fit: contain;
   transition: transform 0.45s var(--ease);
   will-change: transform;
@@ -549,6 +556,10 @@ h2 {
   .entry:hover .logo {
     transform: scale(1.06);
   }
+}
+
+.what {
+  grid-area: what;
 }
 
 h3 {
@@ -620,25 +631,23 @@ h3 a:focus-visible .arrow {
 }
 
 .when {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The durations get a column of their own, so the dates line up. */
-.when p:first-child {
-  display: grid;
-  grid-template-columns: auto 6.25rem;
+  grid-area: when;
+  padding-right: calc(var(--lane) * 2 - var(--gap));
   color: var(--text-mid);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
-.duration {
+.duration,
+.place {
   color: var(--text-dim);
   font-weight: 400;
 }
 
 .place {
-  color: var(--text-dim);
+  grid-area: place;
 }
 
 .footer {
@@ -663,7 +672,7 @@ h3 a:focus-visible .arrow {
   }
 
   .card {
-    animation-delay: calc(180ms + var(--i) * 90ms);
+    animation-delay: 180ms;
   }
 }
 
@@ -674,25 +683,6 @@ h3 a:focus-visible .arrow {
 
   .aura span:last-child {
     animation: wander-left 31s ease-in-out infinite alternate;
-  }
-}
-
-/* A light that crosses the threads behind the name (see Ribbon.tsx, which reads
-   its clock from here) and then runs down the line, one piece after another. */
-@media (prefers-reduced-motion: no-preference) {
-  .track::before {
-    animation: glint 14s ease-out calc(4.7s + var(--step) * 0.15s) infinite;
-  }
-}
-
-@keyframes glint {
-  1.5% {
-    opacity: 0.7;
-  }
-
-  7%,
-  to {
-    opacity: 0;
   }
 }
 
@@ -729,51 +719,70 @@ h3 a:focus-visible .arrow {
 
 /* ---------- Phones ---------- */
 
-@media (max-width: 720px) {
-  main {
-    --inset: 1.125rem;
-    --pad-top: 1.25rem;
-    --pad-bottom: 0.375rem;
-    --logo: 2.5rem;
-    --logo-top: 1.5rem;
-    --gap: 1rem;
-    --air: 0.4375rem;
-    --bleed: 0.5rem;
-  }
-
+/* No room for a column of dates: the line moves to the edge and the dates go
+   under the role. */
+@media (max-width: 900px) {
   .card {
-    --radius: 1.5rem;
+    --inset: 1.75rem;
+    --dates: 0rem;
+    --lane: 0.375rem;
+    --start: 1.875rem;
   }
 
   .entry {
-    grid-template-columns: var(--logo) minmax(0, 1fr);
-    gap: 0.5rem var(--gap);
+    grid-template:
+      'logo what' auto
+      'logo when' auto
+      'logo place' auto / var(--logo) minmax(0, 1fr);
     align-items: start;
-    padding-block: 1.25rem;
+    padding-left: var(--start);
   }
 
   .logo {
-    grid-row: span 2;
-    margin-top: 0.25rem;
+    margin-top: 0.1875rem;
   }
 
   .when {
-    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 0;
     font-size: 0.9375rem;
     text-align: left;
   }
 
-  .when p:first-child {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.75rem;
+  .place {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    --radius: 1.5rem;
+    --inset: 1.125rem;
+    --pad-y: 1.375rem;
+    --row-pad: 1.125rem;
+    --logo: 2.5rem;
+    --gap: 0.875rem;
+    --bleed: 0.625rem;
+    --start: 1.625rem;
   }
 
   .link-face {
     padding: 0 1rem;
   }
 
-  .link .arrow {
+  .when,
+  .place {
+    font-size: 0.875rem;
+  }
+
+  .when {
+    column-gap: 0.5rem;
+  }
+
+  .arrow {
     display: none;
   }
 }

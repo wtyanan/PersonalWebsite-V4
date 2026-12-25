@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { epoch, LIGHT } from '../line';
 
 /** The threads behind the header: one ribbon, twisted, drawn as fine strands.
     The graphics card works out every point, so a frame costs the page three
@@ -87,12 +88,7 @@ const FURLED = -1.15;
 const UNFURL_MS = 2200;
 const REACH = 170;
 
-/** The light crosses from the right edge to the line through the history, where
-    the CSS animation `glint` carries it on. Times in ms; CROSS_AT + CROSS_MS
-    meets the delay there. */
-const GLINT_EVERY = 14000;
-const CROSS_AT = 2000;
-const CROSS_MS = 2700;
+/** Out of sight, for when there is no light on the threads. */
 const DARK = 9;
 
 /** Two triangles per step, joined into one strip by repeating the end points. */
@@ -164,7 +160,6 @@ export function Ribbon() {
     let frame = 0;
     let swayed = 0;
     let onScreen = true;
-    let run: Animation | undefined;
     let lineAt = 0;
 
     const draw = (time: number) => {
@@ -185,10 +180,8 @@ export function Ribbon() {
       if (!calm) swayed += (elapsed / 1000) * eased;
       gl.uniform1f(phase, FURLED * (1 - eased));
       gl.uniform1f(drift, swayed);
-      // No start time until the browser has drawn the line once, which waits in
-      // a background tab.
-      const beat = run?.startTime == null ? 0 : time - Number(run.startTime) - CROSS_AT;
-      const crossed = (beat % GLINT_EVERY) / CROSS_MS;
+      const beat = time - epoch() - LIGHT.wait;
+      const crossed = (beat % LIGHT.every) / LIGHT.cross;
       const lit = !calm && beat > 0 && crossed < 1.15;
       gl.uniform1f(glint, lit ? 1.2 + (lineAt - 1.2) * crossed : DARK);
       gl.uniform4f(color, rgba[0], rgba[1], rgba[2], rgba[3] * eased);
@@ -218,9 +211,6 @@ export function Ribbon() {
       if (track) {
         lineAt = (track.getBoundingClientRect().left + 1) / canvas.clientWidth;
         gl.uniform1f(line, lineAt);
-        run = track
-          .getAnimations({ subtree: true })
-          .find((a) => a instanceof CSSAnimation && a.animationName === 'glint');
       }
       request();
     };
