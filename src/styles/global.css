@@ -310,7 +310,7 @@ h1 {
 
 /* A fixed picture of a light, painted once and then moved. */
 .light {
-  --size: 34rem;
+  --size: 28rem;
 
   position: absolute;
   top: calc(var(--size) / -2);
@@ -327,7 +327,7 @@ h1 {
 }
 
 .light-edge {
-  --size: 26rem;
+  --size: 20rem;
 
   background: radial-gradient(closest-side, var(--light-edge), transparent 75%);
 }
@@ -427,6 +427,10 @@ h2 {
   background: var(--row);
   opacity: 0;
   transition: opacity 0.25s var(--ease);
+}
+
+.entry:has(:focus-visible)::after {
+  opacity: 1;
 }
 
 @media (hover: hover) {
@@ -683,10 +687,10 @@ h3 a:focus-visible .arrow {
 
 @keyframes glint {
   1.5% {
-    opacity: 0.85;
+    opacity: 0.7;
   }
 
-  8%,
+  7%,
   to {
     opacity: 0;
   }
@@ -712,6 +716,10 @@ h3 a:focus-visible .arrow {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .light {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

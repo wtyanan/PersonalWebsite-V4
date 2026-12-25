@@ -164,7 +164,7 @@ export function Ribbon() {
     let frame = 0;
     let swayed = 0;
     let onScreen = true;
-    let clock = 0;
+    let run: Animation | undefined;
     let lineAt = 0;
 
     const draw = (time: number) => {
@@ -185,7 +185,9 @@ export function Ribbon() {
       if (!calm) swayed += (elapsed / 1000) * eased;
       gl.uniform1f(phase, FURLED * (1 - eased));
       gl.uniform1f(drift, swayed);
-      const beat = time - clock - CROSS_AT;
+      // No start time until the browser has drawn the line once, which waits in
+      // a background tab.
+      const beat = run?.startTime == null ? 0 : time - Number(run.startTime) - CROSS_AT;
       const crossed = (beat % GLINT_EVERY) / CROSS_MS;
       const lit = !calm && beat > 0 && crossed < 1.15;
       gl.uniform1f(glint, lit ? 1.2 + (lineAt - 1.2) * crossed : DARK);
@@ -216,10 +218,9 @@ export function Ribbon() {
       if (track) {
         lineAt = (track.getBoundingClientRect().left + 1) / canvas.clientWidth;
         gl.uniform1f(line, lineAt);
-        const run = track
+        run = track
           .getAnimations({ subtree: true })
           .find((a) => a instanceof CSSAnimation && a.animationName === 'glint');
-        if (run?.startTime != null) clock = Number(run.startTime);
       }
       request();
     };
