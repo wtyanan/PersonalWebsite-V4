@@ -1,8 +1,12 @@
 import type { PointerEvent } from 'react';
 
-/** Feeds the pointer position to the `.light` elements inside, as --mx / --my. */
+/** Moves the `.light` elements inside to the pointer. It sets them directly: a
+    custom property on the card would restyle every element in it each time. */
 export const trackPointer = (event: PointerEvent<HTMLElement>) => {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  if (event.pointerType !== 'mouse') return;
+  const { left, top } = event.currentTarget.getBoundingClientRect();
+  const to = `translate(${event.clientX - left}px, ${event.clientY - top}px)`;
+  for (const light of event.currentTarget.querySelectorAll<HTMLElement>('.light')) {
+    light.style.transform = to;
+  }
 };

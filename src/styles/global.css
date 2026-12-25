@@ -16,20 +16,19 @@
 :root {
   --ground: #edf4fb;
   --ground-top: #d3e5f7;
-  --aura: rgba(150, 194, 240, 0.7);
-  --thread: rgba(64, 112, 163, 0.5);
+  --aura: rgba(150, 194, 240, 0.55);
+  --thread: rgba(64, 112, 163, 0.56);
   --text: #0c1826;
   --text-mid: #34475a;
   --text-dim: #56687b;
   --line: rgba(20, 50, 84, 0.1);
   --surface: #f9fcfe;
-  --edge: #fff;
+  --edge: #d5e4f3;
   --card-shadow:
-    0 0 0 1px rgba(20, 50, 84, 0.04), 0 8px 16px -8px rgba(28, 62, 99, 0.1),
-    0 36px 64px -32px rgba(28, 62, 99, 0.24);
+    0 1px 2px rgba(15, 38, 66, 0.04), 0 18px 40px -20px rgba(24, 58, 96, 0.2);
   --pill-edge: rgba(20, 50, 84, 0.12);
   --pill-shadow: 0 16px 24px -12px rgba(10, 30, 54, 0.4);
-  --light: rgba(171, 205, 239, 0.45);
+  --light: rgba(171, 205, 239, 0.24);
   --track: rgba(48, 98, 152, 0.24);
   --track-lit: #4c8bcb;
   --row: rgba(76, 134, 196, 0.07);
@@ -47,7 +46,7 @@
     --ground: #06090d;
     --ground-top: #0d1722;
     --aura: rgba(74, 118, 166, 0.36);
-    --thread: rgba(171, 205, 239, 0.42);
+    --thread: rgba(171, 205, 239, 0.5);
     --text: #eef4fa;
     --text-mid: #b3c2d1;
     --text-dim: #8294a7;
@@ -173,7 +172,7 @@ img {
   max-width: 62rem;
   margin: 0 auto;
   --gutter: clamp(1.125rem, 4vw, 2.5rem);
-  padding: clamp(5rem, 19svh, 12rem) var(--gutter) 3rem;
+  padding: clamp(5rem, 17svh, 11rem) var(--gutter) 3rem;
 }
 
 /* ---------- Header ---------- */
@@ -266,12 +265,14 @@ h1 {
   position: relative;
 }
 
-.link:hover::before {
-  opacity: 1;
-}
+@media (hover: hover) {
+  .link:hover::before {
+    opacity: 1;
+  }
 
-.link:hover .link-face {
-  transform: translateY(-3px);
+  .link:hover .link-face {
+    transform: translateY(-3px);
+  }
 }
 
 .link:active .link-face {
@@ -299,8 +300,10 @@ h1 {
   width: auto;
 }
 
-.link:hover .arrow {
-  transform: translate(2px, -2px);
+@media (hover: hover) {
+  .link:hover .arrow {
+    transform: translate(2px, -2px);
+  }
 }
 
 /* ---------- Light under the cursor ---------- */
@@ -315,7 +318,6 @@ h1 {
   width: var(--size);
   height: var(--size);
   background: radial-gradient(closest-side, var(--light), transparent 70%);
-  transform: translate(var(--mx, 0), var(--my, 0));
   /* Not quite zero, and always its own layer: the graphics card gets everything
      ready while the page loads, so the first hover doesn't stutter. */
   opacity: 0.004;
@@ -334,9 +336,11 @@ h1 {
   --size: 12rem;
 }
 
-.card:hover .light,
-.link:hover .light {
-  opacity: 1;
+@media (hover: hover) {
+  .card:hover .light,
+  .link:hover .light {
+    opacity: 1;
+  }
 }
 
 /* ---------- History ---------- */
@@ -351,11 +355,12 @@ main {
   --logo-top: 1.5625rem;
   --gap: 1.25rem;
   --air: 0.5rem; /* between the line and a logo */
+  --bleed: 0.75rem; /* how far a row's highlight reaches past its text */
 
   position: relative;
   display: grid;
   gap: var(--between);
-  margin-top: clamp(3rem, 8svh, 5rem);
+  margin-top: clamp(2.75rem, 7svh, 4.5rem);
 }
 
 .card {
@@ -375,7 +380,7 @@ main {
   background: var(--surface);
 }
 
-/* Keeps the light inside the card while the timeline dots sit outside it. */
+/* Keeps the light inside the card while the line through the logos runs on past it. */
 .glow {
   position: absolute;
   inset: 0;
@@ -417,15 +422,17 @@ h2 {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0.25rem -0.875rem;
+  inset: 0.1875rem calc(var(--bleed) * -1);
   border-radius: 1rem;
   background: var(--row);
   opacity: 0;
   transition: opacity 0.25s var(--ease);
 }
 
-.entry:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .entry:hover::after {
+    opacity: 1;
+  }
 }
 
 /* ---------- The line ---------- */
@@ -470,7 +477,7 @@ h2 {
 }
 
 .card + .card .entry:first-child .track-in {
-  --lead: calc(var(--pad-top) + var(--label) + 2px + var(--between));
+  --lead: calc(var(--pad-top) + var(--label) + 1px + var(--between));
 }
 
 .track::before,
@@ -485,12 +492,12 @@ h2 {
 
 /* The present has no end, so the line fades in instead of starting. */
 .card:first-child .entry:first-child .track-in {
-  background: linear-gradient(transparent, var(--track) 80%);
+  background: linear-gradient(transparent, var(--track) 60%);
 }
 
 .card:first-child .entry:first-child .track-in::before,
 .card:first-child .entry:first-child .track-in::after {
-  background: linear-gradient(transparent, var(--track-lit) 80%);
+  background: linear-gradient(transparent, var(--track-lit) 60%);
 }
 
 /* Pointing at a row lights the way from today back to it. */
@@ -506,19 +513,22 @@ h2 {
   .entry:hover .track-in::after,
   .entry:has(~ .entry:hover) .track::after,
   .card:has(~ .card .entry:hover) .track::after {
-    opacity: 1;
+    opacity: 0.9;
     transform: none;
     transition:
-      opacity 0.1s calc(var(--step) * 20ms),
-      transform 0.24s var(--ease) calc(var(--step) * 20ms);
+      opacity 0.08s calc(var(--step) * 15ms),
+      transform 0.2s var(--ease) calc(var(--step) * 15ms);
   }
 }
 
 .entry:has(:focus-visible) .track-in::after,
 .entry:has(~ .entry :focus-visible) .track::after,
 .card:has(~ .card :focus-visible) .track::after {
-  opacity: 1;
+  opacity: 0.9;
   transform: none;
+  transition:
+    opacity 0.08s calc(var(--step) * 15ms),
+    transform 0.2s var(--ease) calc(var(--step) * 15ms);
 }
 
 .logo {
@@ -531,8 +541,10 @@ h2 {
   will-change: transform;
 }
 
-.entry:hover .logo {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .entry:hover .logo {
+    transform: scale(1.06);
+  }
 }
 
 h3 {
@@ -552,9 +564,9 @@ h3 a {
 h3 a::after {
   content: '';
   position: absolute;
-  inset: 0 -0.75rem;
+  inset: 0.1875rem calc(var(--bleed) * -1);
   z-index: 1;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
 }
 
 h3 a:focus-visible {
@@ -575,10 +587,27 @@ h3 .arrow-mark {
   height: 0.625rem;
 }
 
-.entry:hover .arrow,
 h3 a:focus-visible .arrow {
   opacity: 0.6;
   transform: none;
+}
+
+@media (hover: hover) {
+  .entry:hover .arrow {
+    opacity: 0.6;
+    transform: none;
+  }
+}
+
+/* A press answers at once, which is all a touch screen has. */
+.entry:active::after {
+  opacity: 1;
+  transition-duration: 60ms;
+}
+
+.entry:active .logo {
+  transform: scale(0.95);
+  transition-duration: 80ms;
 }
 
 .what p {
@@ -648,16 +677,16 @@ h3 a:focus-visible .arrow {
    its clock from here) and then runs down the line, one piece after another. */
 @media (prefers-reduced-motion: no-preference) {
   .track::before {
-    animation: glint 14s linear calc(5s + var(--step) * 0.22s) infinite;
+    animation: glint 14s ease-out calc(4.7s + var(--step) * 0.15s) infinite;
   }
 }
 
 @keyframes glint {
-  4% {
-    opacity: 0.9;
+  1.5% {
+    opacity: 0.85;
   }
 
-  13%,
+  8%,
   to {
     opacity: 0;
   }
@@ -701,6 +730,7 @@ h3 a:focus-visible .arrow {
     --logo-top: 1.5rem;
     --gap: 1rem;
     --air: 0.4375rem;
+    --bleed: 0.5rem;
   }
 
   .card {
@@ -709,7 +739,7 @@ h3 a:focus-visible .arrow {
 
   .entry {
     grid-template-columns: var(--logo) minmax(0, 1fr);
-    gap: 0.375rem var(--gap);
+    gap: 0.5rem var(--gap);
     align-items: start;
     padding-block: 1.25rem;
   }
@@ -729,10 +759,6 @@ h3 a:focus-visible .arrow {
     display: flex;
     flex-wrap: wrap;
     column-gap: 0.75rem;
-  }
-
-  .duration {
-    margin: 0;
   }
 
   .link-face {

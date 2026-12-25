@@ -14,6 +14,7 @@ const VERTEX = `
   uniform float phase;
   uniform float drift; // seconds, eased in from zero
   uniform float glint; // where the travelling light is, right to left
+  uniform float line; // where it leaves the threads for the history below
   uniform mediump float thickness; // must match the fragment shader, or linking fails
   varying float side;
   varying float alpha;
@@ -51,12 +52,19 @@ const VERTEX = `
     alpha = (0.25 + 0.75 * pow(max(sin(3.14159 * t), 0.0), 0.8))
       * mix(0.3, 1.0, clamp(x / 0.62, 0.0, 1.0))
       * (1.0 - clamp((down - 0.55) / 0.45, 0.0, 1.0));
+    // Threads on the near side of the twist catch a soft sheen and those on the
+    // far side recede, so the ribbon has depth and turns in the light.
+    float turn = x * 5.4 + phase + t * 1.25 + 0.55 * sin(drift * 0.16);
+    float sheen = max(0.6 * sin(turn) + 0.8 * cos(turn - 0.85), 0.0);
+    alpha *= (0.77 + 0.23 * sin(turn)) * (0.9 + 0.35 * sheen * sheen);
+
     // The light runs along some threads more than others, each a little early or
     // late, and leaves a longer trail behind than ahead.
     float pick = fract(sin(t * 913.7) * 43758.5);
     float away = x - glint - 0.09 * sin(t * 21.0);
-    float glow = exp(-away * away / (away > 0.0 ? 0.012 : 0.0012));
-    alpha *= 1.0 + 1.9 * pick * pick * glow;
+    float glow = exp(-away * away / (away > 0.0 ? 0.009 : 0.0012))
+      * smoothstep(line - 0.08, line + 0.04, x);
+    alpha *= 1.0 + 2.4 * pick * pick * glow;
     gl_Position = vec4(x * 2.0 - 1.0, 1.0 - down * 2.0, 0.0, 1.0);
   }
 `;
@@ -70,7 +78,7 @@ const FRAGMENT = `
 
   void main() {
     float cover = clamp(thickness * 0.5 + 0.5 - abs(side), 0.0, 1.0);
-    float a = color.a * alpha * cover;
+    float a = min(color.a * alpha, 1.0) * cover;
     gl_FragColor = vec4(color.rgb * a, a);
   }
 `;
@@ -84,7 +92,7 @@ const REACH = 170;
     meets the delay there. */
 const GLINT_EVERY = 14000;
 const CROSS_AT = 2000;
-const CROSS_MS = 3300;
+const CROSS_MS = 2700;
 const DARK = 9;
 
 /** Two triangles per step, joined into one strip by repeating the end points. */
@@ -143,6 +151,7 @@ export function Ribbon() {
     const phase = uniform('phase');
     const drift = uniform('drift');
     const glint = uniform('glint');
+    const line = uniform('line');
     const thickness = uniform('thickness');
     const color = uniform('color');
 
@@ -156,7 +165,7 @@ export function Ribbon() {
     let swayed = 0;
     let onScreen = true;
     let clock = 0;
-    let line = 0;
+    let lineAt = 0;
 
     const draw = (time: number) => {
       frame = 0;
@@ -178,8 +187,8 @@ export function Ribbon() {
       gl.uniform1f(drift, swayed);
       const beat = time - clock - CROSS_AT;
       const crossed = (beat % GLINT_EVERY) / CROSS_MS;
-      const lit = !calm && beat > 0 && crossed < 1.4;
-      gl.uniform1f(glint, lit ? 1.2 + (line - 1.2) * crossed : DARK);
+      const lit = !calm && beat > 0 && crossed < 1.15;
+      gl.uniform1f(glint, lit ? 1.2 + (lineAt - 1.2) * crossed : DARK);
       gl.uniform4f(color, rgba[0], rgba[1], rgba[2], rgba[3] * eased);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, strip.length / 3);
 
@@ -205,9 +214,12 @@ export function Ribbon() {
       gl.uniform1f(thickness, 1);
       const track = document.querySelector('.track');
       if (track) {
-        line = track.getBoundingClientRect().left / canvas.clientWidth;
-        const [run] = track.getAnimations({ subtree: true });
-        clock = Number(run?.startTime ?? 0);
+        lineAt = (track.getBoundingClientRect().left + 1) / canvas.clientWidth;
+        gl.uniform1f(line, lineAt);
+        const run = track
+          .getAnimations({ subtree: true })
+          .find((a) => a instanceof CSSAnimation && a.animationName === 'glint');
+        if (run?.startTime != null) clock = Number(run.startTime);
       }
       request();
     };
