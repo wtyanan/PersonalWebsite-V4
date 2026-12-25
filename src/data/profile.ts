@@ -8,7 +8,7 @@ export type Link = {
 export type Month = [year: number, month: number];
 
 export type Entry = {
-  /** Used to look up `/logos/<slug>.png`; one file per company. */
+  /** Used to look up `/logos/<slug>.svg`; one file per company. */
   slug: string;
   company: string;
   /** The company's own site - LinkedIn company pages gate logged-out visitors. */

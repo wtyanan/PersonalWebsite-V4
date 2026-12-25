@@ -20,9 +20,9 @@ const NAME = 'Terry Wang';
 const TAGLINE = 'Software Engineer @ Cresta  |  Ex-Google  |  UWaterloo';
 const SITE = 'tianyu.wang';
 
-/** The portrait renders at 48px, so 200px covers 3x displays. */
+/** The portrait renders at 36px, so 128px covers 3x displays. */
 await sharp(SOURCE_PORTRAIT)
-  .resize(200, 200, { fit: 'cover', kernel: 'lanczos3' })
+  .resize(128, 128, { fit: 'cover', kernel: 'lanczos3' })
   .jpeg({ quality: 86, mozjpeg: true })
   .toFile(PORTRAIT);
 
@@ -42,13 +42,14 @@ async function line(text, { height, color, weight }) {
   return sharp(trimmed).resize({ height }).png().toBuffer();
 }
 
-const LEFT = 96;
+const NAVY = '#0b1728';
+const LEFT = 72;
 
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#08090a' } })
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#abcdef' } })
   .composite([
-    { input: await line(NAME, { height: 104, color: '#ededee', weight: 600 }), left: LEFT, top: 208 },
-    { input: await line(TAGLINE, { height: 34, color: '#a1a1a6', weight: 400 }), left: LEFT, top: 350 },
-    { input: await line(SITE, { height: 27, color: '#abcdef', weight: 500 }), left: LEFT, top: 506 },
+    { input: await line(TAGLINE, { height: 31, color: NAVY, weight: 500 }), left: LEFT, top: 72 },
+    { input: await line(SITE, { height: 27, color: NAVY, weight: 500 }), left: 982, top: 72 },
+    { input: await line(NAME, { height: 194, color: NAVY, weight: 600 }), left: LEFT - 4, top: 364 },
   ])
   .png({ compressionLevel: 9, palette: true })
   .toFile(OG);
