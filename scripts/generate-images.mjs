@@ -20,7 +20,7 @@ const NAME = 'Terry Wang';
 const TAGLINE = 'Software Engineer @ Cresta  |  Ex-Google  |  UWaterloo';
 const SITE = 'tianyu.wang';
 
-/** The portrait renders at 36px, so 128px covers 3x displays. */
+/** The portrait renders at 32px, so 128px covers 3x displays. */
 await sharp(SOURCE_PORTRAIT)
   .resize(128, 128, { fit: 'cover', kernel: 'lanczos3' })
   .jpeg({ quality: 86, mozjpeg: true })
@@ -42,16 +42,48 @@ async function line(text, { height, color, weight }) {
   return sharp(trimmed).resize({ height }).png().toBuffer();
 }
 
-const NAVY = '#0b1728';
-const LEFT = 72;
+const W = 1200;
+const H = 630;
+const LEFT = 88;
+const STRANDS = 84;
 
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#abcdef' } })
+/** The header's threads at rest. The live version is in Ribbon.tsx. */
+const strand = (t, x) =>
+  0.6 - 0.34 * x + 0.13 * Math.sin(x * 5.2 + 0.5) +
+  (t - 0.5) * (0.34 + 0.24 * Math.sin(x * 3.4 + 0.2)) * Math.cos(x * 5.4 + t * 1.25) +
+  0.035 * Math.sin(x * 9 + t * 3.2);
+
+const threads = Array.from({ length: STRANDS }, (_, i) => {
+  const t = i / (STRANDS - 1);
+  const points = Array.from({ length: 121 }, (_, p) => {
+    const x = p / 120;
+    return `${(x * W).toFixed(1)},${(strand(t, x) * H * 1.05).toFixed(1)}`;
+  });
+  const opacity = 0.25 + 0.75 * Math.sin(Math.PI * t) ** 0.8;
+  return `<polyline points="${points.join(' ')}" opacity="${opacity.toFixed(2)}"/>`;
+});
+
+const backdrop = Buffer.from(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs>
+      <linearGradient id="ground" x2="0" y2="1">
+        <stop stop-color="#0d1722"/><stop offset="1" stop-color="#06090d"/>
+      </linearGradient>
+      <linearGradient id="thread" gradientUnits="userSpaceOnUse" x2="${W}">
+        <stop stop-color="#abcdef" stop-opacity="0.12"/><stop offset="0.62" stop-color="#abcdef" stop-opacity="0.42"/>
+      </linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#ground)"/>
+    <g fill="none" stroke="url(#thread)">${threads.join('')}</g>
+  </svg>`);
+
+await sharp(backdrop)
   .composite([
-    { input: await line(TAGLINE, { height: 31, color: NAVY, weight: 500 }), left: LEFT, top: 72 },
-    { input: await line(SITE, { height: 27, color: NAVY, weight: 500 }), left: 982, top: 72 },
-    { input: await line(NAME, { height: 194, color: NAVY, weight: 600 }), left: LEFT - 4, top: 364 },
+    { input: await line(SITE, { height: 26, color: '#abcdef', weight: 500 }), left: LEFT, top: 80 },
+    { input: await line(NAME, { height: 150, color: '#eef4fa', weight: 600 }), left: LEFT, top: 216 },
+    { input: await line(TAGLINE, { height: 34, color: '#c3d0dd', weight: 400 }), left: LEFT, top: 516 },
   ])
-  .png({ compressionLevel: 9, palette: true })
+  .png({ compressionLevel: 9 })
   .toFile(OG);
 
 console.log('wrote', path.relative(root, PORTRAIT), 'and', path.relative(root, OG));

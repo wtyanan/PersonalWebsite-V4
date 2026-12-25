@@ -53,5 +53,11 @@ export function LinkIcon({ name }: { name: Link['icon'] }) {
 }
 
 export function ArrowIcon() {
-  return <Glyph icon={arrow} className="arrow" />;
+  // The span is what moves: browsers only hand transforms on HTML elements to
+  // the compositor, not on svg.
+  return (
+    <span className="arrow">
+      <Glyph icon={arrow} className="arrow-mark" />
+    </span>
+  );
 }
